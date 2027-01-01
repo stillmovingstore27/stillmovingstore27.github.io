@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<title>Admin Still Moving</title></head><body>
+<header><h1>ADMIN</h1><button id="out">Déconnexion</button></header>
+<main>
+<form id="login"><input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Mot de passe" required><button>Entrer</button><p id="msg"></p></form>
+<div id="panel" hidden>
+<nav id="tabs"><button data-t="t-orders">Commandes</button><button data-t="t-products">Produits</button><button data-t="t-reviews">Avis</button><button data-t="t-contact">Contact</button></nav>
+<div id="kpi"></div><p id="info" role="status"></p>
+<section id="t-orders"><input id="q" placeholder="Chercher : nom, téléphone, ville"><select id="filtre"><option value="">Tous les statuts</option></select><button id="csv">Exporter CSV</button> <button id="refresh">Actualiser</button><div id="orders" class="grid"></div></section>
+<section id="t-products"><details class="card"><summary><b>+ Nouveau produit</b></summary><form id="add"></form></details><div id="products" class="grid"></div></section>
+<section id="t-reviews"><div id="reviews" class="grid"></div></section>
+<section id="t-contact"><form id="set"><input name="whatsapp" placeholder="Numéro WhatsApp"><input name="tiktok" placeholder="TikTok : lien ou nom"><input name="instagram" placeholder="Instagram : lien ou nom"><button>Enregistrer</button></form></section>
+</div></main>
+<script src="admin.js"></script></body></html>

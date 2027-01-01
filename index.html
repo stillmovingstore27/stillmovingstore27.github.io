@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<title>Still Moving Store</title></head><body>
+<header class="nav"><strong class="logo">STILL MOVING</strong><nav><a href="produits.html">Produits</a><a href="contact.html">Contact</a><a href="aide.html">Aide</a></nav><a class="cart" href="produits.html#panier" aria-label="Panier"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg><span class="count"></span></a></header>
+<section class="hero"><h1><img class="biglogo" src="logo.png" alt="Still Moving"></h1><a class="cta" href="produits.html">Voir les produits</a></section>
+<main><h2>Derniers drops</h2><div class="grid" id="last"></div></main>
+
+<script>
+db.from("products").select("*").order("id",{ascending:false}).limit(4).then(({data})=>{
+  $("last").innerHTML=(data||[]).map(p=>`<a href="produits.html" style="text-decoration:none">${p.image?`<img src="${esc(p.image.split(" ")[0])}" alt="${esc(p.name)}">`:""}<h3>${esc(p.name)}</h3><p>${p.price} DH</p></a>`).join("")||"Bientôt disponible.";
+});
+</script>
+<footer id="contact" class="cols"><div><b>Contactez-nous</b><span class="social"><a href="https://www.instagram.com/still_moving_store" target="_blank" rel="noopener" aria-label="Instagram"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a><a id="fwa" href="contact.html" aria-label="WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 8c-.5 3 3 7 7 7l1-2-2.500-1-1 1c-1.500-.6-2.400-1.500-3-3l1-1-1-2.300z"/></svg></a></span></div><div><b>Boutique</b><a href="produits.html">Produits</a><a href="produits.html#panier">Panier</a></div><div><b>Besoin d’aide</b><a href="aide.html">Questions fréquentes</a><a href="contact.html">Nous contacter</a></div></footer>
+<script src="bot.js"></script><script>
+// cartes qui s'inclinent en 3D
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+  const g=$("grid")||$("last"), reset=()=>[...g.children].forEach(c=>c.style.transform="");
+  g.addEventListener("pointermove",e=>{reset();let c=e.target;if(c===g)return;while(c.parentNode!==g)c=c.parentNode;
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform=`perspective(700px) rotateY(${x*16}deg) rotateX(${-y*16}deg) scale(1.03)`});
+  ["pointerleave","pointerup","pointercancel"].forEach(n=>g.addEventListener(n,reset));
+}
+</script><script>try{document.querySelector(".count").textContent=(JSON.parse(localStorage.getItem("cart"))||[]).length||""}catch(e){}</script></body></html>

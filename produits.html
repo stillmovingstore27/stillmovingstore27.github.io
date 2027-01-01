@@ -1,0 +1,63 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<title>Produits - Still Moving</title></head><body>
+<header class="nav"><a class="logo" href="index.html" style="text-decoration:none">STILL MOVING</a><nav><a href="produits.html">Produits</a><a href="contact.html">Contact</a><a href="aide.html">Aide</a></nav><button id="open" class="cart" aria-label="Panier"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg><span class="count"></span></button></header>
+<main id="shop"><h2>Nouveautés</h2><div class="grid" id="grid">Chargement...</div></main>
+<footer id="contact" class="cols"><div><b>Contactez-nous</b><span class="social"><a href="https://www.instagram.com/still_moving_store" target="_blank" rel="noopener" aria-label="Instagram"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a><a id="fwa" href="contact.html" aria-label="WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 8c-.5 3 3 7 7 7l1-2-2.500-1-1 1c-1.500-.6-2.400-1.500-3-3l1-1-1-2.300z"/></svg></a></span></div><div><b>Boutique</b><a href="produits.html">Produits</a><a href="produits.html#panier">Panier</a></div><div><b>Besoin d’aide</b><a href="aide.html">Questions fréquentes</a><a href="contact.html">Nous contacter</a></div></footer>
+<dialog id="dlg"><button id="close">Fermer</button><div id="box"></div></dialog>
+<script>
+let P=[], cart=[];
+try{cart=JSON.parse(localStorage.getItem("cart"))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){} document.querySelector(".count").textContent=cart.length||""};
+const show=h=>{$("box").innerHTML=h; if(!$("dlg").open)$("dlg").showModal()};
+const list=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
+const opts=s=>list(s).map(x=>`<option>${esc(x)}</option>`).join("");
+const imgs=p=>(p.image||"").split(" ").filter(Boolean).map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}">`);
+const pic=p=>imgs(p)[0]||"";
+const urls=s=>(s||"").split(" ").filter(Boolean);
+const shots=(p,list)=>list.map(u=>`<img src="${esc(u)}" alt="${esc(p.name)}">`).join("");
+const gallery=p=>`<div class="gal">${shots(p,urls(p.image))}</div>`+(urls(p.image_back).length?`<div id="sides"><button type="button" data-s="image" aria-pressed="true">Devant</button><button type="button" data-s="image_back" aria-pressed="false">Dos</button></div>`:"");
+$("close").onclick=()=>$("dlg").close();
+async function load(){
+  const {data,error}=await db.from("products").select("*").order("id");
+  if(error){$("grid").textContent="Impossible de charger les produits.";return}
+  P=data; $("grid").innerHTML=P.length?"":"Aucun produit pour le moment.";
+  P.forEach(p=>{const d=document.createElement("div");d.className="card";
+    d.innerHTML=`${pic(p)}<h3>${esc(p.name)}</h3><p>${p.price} DH</p><button>Choisir la taille</button>`;
+    d.querySelector("button").onclick=()=>product(p);$("grid").append(d)});
+}
+async function product(p){
+  show(`${gallery(p)}<h2>${esc(p.name)}</h2><p>${p.price} DH</p><p>${esc(p.details)}</p><h2>Choisir</h2>Taille<select id="size">${opts(p.sizes)}</select>Couleur<select id="color">${opts(p.colors)}</select><button id="add">Ajouter au panier</button>
+  <div class="avis"><h2>Avis</h2><p id="avg"></p><div id="rev"></div><h3>Votre avis</h3><div id="pick" role="group" aria-label="Note"><button type="button" data-v="1" aria-label="1 étoiles">★</button><button type="button" data-v="2" aria-label="2 étoiles">★</button><button type="button" data-v="3" aria-label="3 étoiles">★</button><button type="button" data-v="4" aria-label="4 étoiles">★</button><button type="button" data-v="5" aria-label="5 étoiles">★</button></div><input type="hidden" id="stars" value="5"><input id="who" placeholder="Votre nom" maxlength="40"><textarea id="com" rows="3" placeholder="Commentaire" maxlength="500"></textarea><button id="send">Publier l’avis</button><p id="msg"></p></div>`);
+  const sb=[...document.querySelectorAll("#sides button")];
+  sb.forEach(b=>b.onclick=()=>{sb.forEach(x=>x.setAttribute("aria-pressed",x===b));
+    const g=document.querySelector(".gal");g.innerHTML=shots(p,urls(p[b.dataset.s]));g.scrollLeft=0});
+  $("add").onclick=()=>{cart.push({id:p.id,name:p.name,price:p.price,size:$("size").value,color:$("color").value});save();basket()};
+  const paint=v=>{$("stars").value=v;document.querySelectorAll("#pick button").forEach(b=>b.classList.toggle("on",+b.dataset.v<=v))};
+  document.querySelectorAll("#pick button").forEach(b=>b.onclick=()=>paint(+b.dataset.v));paint(5);
+  $("send").onclick=async()=>{
+    const {error}=await db.from("reviews").insert({product_id:p.id,name:$("who").value.trim(),stars:+$("stars").value,comment:$("com").value.trim()});
+    if(error)$("msg").textContent="Avis non envoyé : écrivez votre nom."; else product(p)};
+  const {data}=await db.from("reviews").select("*").eq("product_id",p.id).order("id",{ascending:false});
+  const R=data||[];
+  $("avg").textContent=R.length?`${(R.reduce((s,r)=>s+r.stars,0)/R.length).toFixed(1)} / 5 (${R.length} avis)`:"";
+  $("rev").innerHTML=R.map(r=>`<div class="review"><b>${esc(r.name)}</b> <span>${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</span><p>${esc(r.comment)}</p></div>`).join("")||"<p>Pas encore d’avis.</p>";
+}
+function basket(){
+  show(`<h2>Panier</h2>${cart.map((i,n)=>`<p>${esc(i.name)}, ${esc(i.size)}, ${esc(i.color)}, ${i.price} DH <button data-n="${n}">Retirer</button></p>`).join("")||"<p>Vide.</p>"}`+(cart.length?`<p><b>Total : ${cart.reduce((s,i)=>s+i.price,0)} DH</b></p><h2>Vos informations</h2><form id="f"><input name="name" placeholder="Nom complet" required><input name="phone" placeholder="Numéro WhatsApp" pattern="(\\+212|0)[5-7][0-9]{8}" required><input name="city" placeholder="Ville" required><textarea name="address" placeholder="Adresse" required></textarea><button>Confirmer la commande</button><p id="msg"></p></form>`:""));
+  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.n,1);save();basket()});
+  if($("f"))$("f").onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;
+    const {error}=await db.from("orders").insert({...Object.fromEntries(new FormData(e.target)),items:cart});
+    if(error){btn.disabled=false;$("msg").textContent="Commande non envoyée, réessayez.";return}
+    cart=[];save();show("<h2>Commande confirmée</h2><p>Merci ! Nous vous contacterons sur WhatsApp.</p>")};
+}
+$("open").onclick=basket; save(); load(); if(location.hash==="#panier")basket();
+</script><script src="bot.js"></script><script>
+// cartes qui s'inclinent en 3D
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+  const g=$("grid")||$("last"), reset=()=>[...g.children].forEach(c=>c.style.transform="");
+  g.addEventListener("pointermove",e=>{reset();let c=e.target;if(c===g)return;while(c.parentNode!==g)c=c.parentNode;
+    const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform=`perspective(700px) rotateY(${x*16}deg) rotateX(${-y*16}deg) scale(1.03)`});
+  ["pointerleave","pointerup","pointercancel"].forEach(n=>g.addEventListener(n,reset));
+}
+</script></body></html>
